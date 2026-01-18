@@ -20,10 +20,6 @@ class SearchCharacterPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(characterViewmodelProvider);
 
-    final textTheme = Theme.of(context).textTheme;
-
-    final color = Theme.of(context).colorScheme;
-
     final searchController = useTextEditingController();
     final scrollController = useScrollController();
 
@@ -54,151 +50,184 @@ class SearchCharacterPage extends HookConsumerWidget {
         body: Column(
           children: [
             /// HEADER WIDGET
-            _buildHeaderWidget(
-              context: context,
+            _HeaderWidget(
               onChanged: (value) {
                 ref
                     .read(characterViewmodelProvider.notifier)
                     .searchCharacterByName(value);
               },
               controller: searchController,
-              textTheme: textTheme,
-              color: color,
             ),
 
             /// CONTENT
-            Expanded(
-              child: state.maybeWhen(
-                loadingSearchCharacter: (_, _, _) => CommonLoadingWidget(),
-                orElse: () {
-                  final characters = state.searchedCharacter?.results;
-                  final showLoading = state.maybeWhen(
-                    loadingNextSearchCharacter: (_, _, _) => true,
-                    orElse: () => false,
-                  );
-                  return RefreshIndicator(
-                    onRefresh: () async {},
-                    child: characters != null && characters.isNotEmpty
-                        ? CupertinoScrollbar(
-                            controller: scrollController,
-                            child: WaterfallFlow.builder(
-                              controller: scrollController,
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              gridDelegate:
-                                  SliverWaterfallFlowDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    mainAxisSpacing: 8,
-                                    crossAxisSpacing: 8,
-                                  ),
-                              padding: EdgeInsets.symmetric(
-                                vertical: 8.h,
-                                horizontal: 8.w,
-                              ),
-                              itemCount:
-                                  characters.length + (showLoading ? 2 : 0),
-                              itemBuilder: (BuildContext context, int index) {
-                                if (index >= characters.length) {
-                                  return Shimmer.fromColors(
-                                    baseColor: color.secondary,
-                                    highlightColor: Colors.grey,
-                                    child: CardCharacterWidget(character: null),
-                                  );
-                                }
-
-                                final data = characters[index];
-
-                                return TapToFlipWidget(
-                                  onTap: () {
-                                    if (data.name != null) {
-                                      context.pushNamed('detail', extra: data);
-                                    }
-                                  },
-                                  child: CardCharacterWidget(character: data),
-                                );
-                              },
-                            ),
-                          )
-                        : Center(
-                            child: Text(
-                              "Can't find the character you're looking for?\nYou can search by Character Name",
-                              style: textTheme.bodyMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                  );
-                },
-              ),
-            ),
+            _ContentWidget(state: state, scrollController: scrollController),
           ],
         ),
       ),
     );
   }
+}
 
-  /// APPBAR
-  Widget _buildHeaderWidget({
-    required BuildContext context,
-    required Function(String) onChanged,
-    required TextEditingController controller,
-    required TextTheme textTheme,
-    required ColorScheme color,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            CustomColors.lightGreenColor,
-            CustomColors.darkTealGreen,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: SafeArea(
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back, color: Colors.white),
-            ),
+/// HEADER WIDGET
+class _HeaderWidget extends HookWidget {
+  final Function(String) onChanged;
+  final TextEditingController controller;
 
-            /// FORM SEARCH
-            Expanded(
-              child: TextFormField(
-                controller: controller,
-                autofocus: true,
-                maxLines: 1,
-                cursorColor: Colors.white,
-                style: textTheme.bodyMedium,
-                decoration: InputDecoration(
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: 5.h,
-                    horizontal: 10.w,
-                  ),
-                  hint: Text(
-                    "Search character name",
-                    style: textTheme.bodyMedium?.copyWith(color: Colors.white),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                    borderSide: BorderSide(color: Colors.white, width: 2),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                    borderSide: BorderSide(color: Colors.white, width: 2),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                    borderSide: BorderSide(color: Colors.white, width: 2),
-                  ),
-                  suffixIcon: Icon(Icons.search, color: Colors.white),
-                ),
-                onChanged: onChanged,
+  const _HeaderWidget({required this.onChanged, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    final animationController = useAnimationController(
+      duration: const Duration(seconds: 4),
+      animationBehavior: AnimationBehavior.normal,
+    )..repeat(reverse: true);
+
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: animationController,
+        builder: (context, child) {
+          return Container(
+            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 8.w),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  CustomColors.softGreenColor,
+                  CustomColors.tealGreenColor,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                transform: GradientRotation(animationController.value * 6.28),
               ),
             ),
-          ],
+            child: child,
+          );
+        },
+        child: SafeArea(
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => context.pop(),
+                icon: Icon(Icons.arrow_back, color: Colors.white),
+              ),
+      
+              /// FORM SEARCH
+              Expanded(
+                child: SizedBox(
+                  height: 35.h,
+                  child: TextFormField(
+                    controller: controller,
+                    autofocus: true,
+                    maxLines: 1,
+                    cursorColor: Colors.white,
+                    style: textTheme.bodyMedium?.copyWith(color: Colors.white),
+                    decoration: InputDecoration(
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: 5.h,
+                        horizontal: 10.w,
+                      ),
+                      hint: Text(
+                        "Search character name",
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                        borderSide: BorderSide(color: Colors.white, width: 2),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                        borderSide: BorderSide(color: Colors.white, width: 2),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                        borderSide: BorderSide(color: Colors.white, width: 2),
+                      ),
+                      suffixIcon: Icon(Icons.search, color: Colors.white),
+                    ),
+                    onChanged: onChanged,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _ContentWidget extends StatelessWidget {
+  final CharacterState state;
+  final ScrollController scrollController;
+  const _ContentWidget({required this.state, required this.scrollController});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final color = Theme.of(context).colorScheme;
+    return Expanded(
+      child: state.maybeWhen(
+        loadingSearchCharacter: (_, _, _) => CommonLoadingWidget(),
+        orElse: () {
+          final characters = state.searchedCharacter?.results;
+          final showLoading = state.maybeWhen(
+            loadingNextSearchCharacter: (_, _, _) => true,
+            orElse: () => false,
+          );
+          return characters != null && characters.isNotEmpty
+              ? CupertinoScrollbar(
+                  controller: scrollController,
+                  child: WaterfallFlow.builder(
+                    controller: scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    gridDelegate:
+                        SliverWaterfallFlowDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                        ),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 8.h,
+                      horizontal: 8.w,
+                    ),
+                    itemCount: characters.length + (showLoading ? 2 : 0),
+                    itemBuilder: (BuildContext context, int index) {
+                      if (index >= characters.length) {
+                        return RepaintBoundary(
+                          child: Shimmer.fromColors(
+                            baseColor: color.secondary,
+                            highlightColor: Colors.grey,
+                            child: CardCharacterWidget(character: null),
+                          ),
+                        );
+                      }
+
+                      final data = characters[index];
+
+                      return RepaintBoundary(
+                        child: TapToFlipWidget(
+                          onTap: () {
+                            if (data.name != null) {
+                              context.pushNamed('detail', extra: data);
+                            }
+                          },
+                          child: CardCharacterWidget(character: data),
+                        ),
+                      );
+                    },
+                  ),
+                )
+              : Center(
+                  child: Text(
+                    "Can't find the character you're looking for?\nYou can search by Character Name",
+                    style: textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                );
+        },
       ),
     );
   }

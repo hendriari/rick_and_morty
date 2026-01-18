@@ -5,9 +5,12 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rick_and_morty/rick_morty_observers.dart';
 import 'package:rick_and_morty/routing/app_route.dart';
 import 'package:rick_and_morty/utils/custom_colors.dart';
+import 'package:rive/rive.dart';
 
-void main() async {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await initHiveForFlutter();
+  await RiveNative.init();
   runApp(
     ProviderScope(
       observers: [RickMortyObservers()],

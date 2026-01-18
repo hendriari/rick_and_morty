@@ -9,6 +9,7 @@ class AppRoute {
   static final route = GoRouter(
     initialLocation: '/',
     routes: [
+      // CHARACTER PAGE
       GoRoute(
         path: '/',
         pageBuilder: (context, state) {

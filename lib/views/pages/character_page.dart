@@ -5,6 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lottie/lottie.dart';
+import 'package:rick_and_morty/utils/constants.dart';
+import 'package:rick_and_morty/utils/enums.dart';
 import 'package:rick_and_morty/veiwmodels/character_state.dart';
 import 'package:rick_and_morty/veiwmodels/character_viewmodel.dart';
 import 'package:rick_and_morty/views/widgets/card_character_widget.dart';
@@ -20,8 +22,6 @@ class CharacterPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
-    final color = Theme.of(context).colorScheme;
     final charState = ref.watch(characterViewmodelProvider);
 
     Future<void> refreshCharacter() async {
@@ -82,7 +82,7 @@ class CharacterPage extends HookConsumerWidget {
                       delegate: HeaderPersistent(
                         maxHeight: 42.h,
                         minHeight: 40.h,
-                        child: _buildHeaderWidget(color: color),
+                        child: const _HeaderWidget(),
                       ),
                     ),
                   ),
@@ -142,7 +142,7 @@ class CharacterPage extends HookConsumerWidget {
                               ),
                           failedGetCharacter: (_, _, _, message) =>
                               SliverFillRemaining(
-                                child: _buildCommonRefreshWidget(
+                                child: _CommonRefreshWidget(
                                   onRefresh: refreshCharacter,
                                   child: Center(
                                     child: Text(
@@ -152,11 +152,7 @@ class CharacterPage extends HookConsumerWidget {
                                   ),
                                 ),
                               ),
-                          orElse: () => _buildCharacterSliverList(
-                            charState,
-                            textTheme,
-                            color,
-                          ),
+                          orElse: () => _CharacterSliverList(state: charState),
                         ),
                       ],
                     ),
@@ -169,9 +165,15 @@ class CharacterPage extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  /// HEADER WIDGET
-  Widget _buildHeaderWidget({required ColorScheme color}) {
+// HEADER WIDGET
+class _HeaderWidget extends StatelessWidget {
+  const _HeaderWidget();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Row(
@@ -189,18 +191,23 @@ class CharacterPage extends HookConsumerWidget {
           ),
           Transform.flip(
             flipX: true,
-            child: Lottie.asset("assets/animation/rick.json", height: 40.h),
+            child: Lottie.asset(Constants.rickAnimation, height: 40.h),
           ),
         ],
       ),
     );
   }
+}
 
-  /// COMMON REFRESH WIDGET
-  Widget _buildCommonRefreshWidget({
-    required Future<void> Function() onRefresh,
-    required Widget child,
-  }) {
+// COMMON REFRESH WIDGET
+class _CommonRefreshWidget extends StatelessWidget {
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  const _CommonRefreshWidget({required this.child, required this.onRefresh});
+
+  @override
+  Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
@@ -209,13 +216,17 @@ class CharacterPage extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  /// CHARACTER LIST (SLIVER VERSION)
-  SliverPadding _buildCharacterSliverList(
-    CharacterState state,
-    TextTheme textTheme,
-    ColorScheme color,
-  ) {
+// CHARACTER LIST
+class _CharacterSliverList extends StatelessWidget {
+  final CharacterState state;
+
+  const _CharacterSliverList({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final characters = state.characterData?.results ?? [];
 
     final showLoading = state.maybeWhen(
@@ -228,23 +239,27 @@ class CharacterPage extends HookConsumerWidget {
       sliver: SliverWaterfallFlow(
         delegate: SliverChildBuilderDelegate((context, index) {
           if (index >= characters.length) {
-            return Shimmer.fromColors(
-              baseColor: color.secondary,
-              highlightColor: Colors.grey,
-              child: CardCharacterWidget(character: null),
+            return RepaintBoundary(
+              child: Shimmer.fromColors(
+                baseColor: theme.colorScheme.secondary,
+                highlightColor: Colors.grey,
+                child: CardCharacterWidget(character: null),
+              ),
             );
           }
 
           final data = characters[index];
 
-          return TapToFlipWidget(
-            initialMode: FlipMode.flip360,
-            onTap: () {
-              if (data.name != null) {
-                context.pushNamed('detail', extra: data);
-              }
-            },
-            child: CardCharacterWidget(character: data),
+          return RepaintBoundary(
+            child: TapToFlipWidget(
+              initialMode: FlipMode.flip360,
+              onTap: () {
+                if (data.name != null) {
+                  context.pushNamed('detail', extra: data);
+                }
+              },
+              child: CardCharacterWidget(character: data),
+            ),
           );
         }, childCount: characters.length + (showLoading ? 2 : 0)),
         gridDelegate: SliverWaterfallFlowDelegateWithFixedCrossAxisCount(

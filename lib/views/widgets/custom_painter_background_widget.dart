@@ -10,7 +10,7 @@ class CustomPainterBackgroundWidget extends CustomPainter {
       ..strokeWidth = 3;
 
     final softPaint = Paint()
-      ..color = CustomColors.darkTealGreen
+      ..color = CustomColors.darkTealGreenColor
       ..style = PaintingStyle.fill
       ..strokeWidth = 3
       ..colorFilter = ColorFilter.mode(

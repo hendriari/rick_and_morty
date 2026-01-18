@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rick_and_morty/models/character/character_model.dart';
 import 'package:rick_and_morty/utils/constants.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:rick_and_morty/utils/custom_colors.dart';
+import 'package:rick_and_morty/views/widgets/shimmer_loading_widget.dart';
 
 class CardCharacterWidget extends StatelessWidget {
   final CharacterModel? character;
@@ -12,17 +13,16 @@ class CardCharacterWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
     return Container(
       padding: EdgeInsets.only(bottom: 5.h),
-      margin: EdgeInsets.all(2),
+      margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.r),
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: color.secondary,
+            color: CustomColors.darkMossGreenColor,
             blurRadius: 3,
             blurStyle: BlurStyle.solid,
           ),
@@ -45,13 +45,14 @@ class CardCharacterWidget extends StatelessWidget {
                     topLeft: Radius.circular(16.r),
                     topRight: Radius.circular(16.r),
                   ),
-                  image: DecorationImage(image: imgProvider, fit: BoxFit.cover),
+                  image: DecorationImage(
+                    image: imgProvider,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               progressIndicatorBuilder: (context, url, downloadProgress) =>
-                  Shimmer.fromColors(
-                    baseColor: color.secondary,
-                    highlightColor: Colors.grey,
+                  ShimmerLoadingWidget(
                     child: Container(
                       height: 200.h,
                       decoration: BoxDecoration(
@@ -72,7 +73,9 @@ class CardCharacterWidget extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 8.w),
             child: Text(
               character?.name ?? '-',
-              style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
 
@@ -83,14 +86,20 @@ class CardCharacterWidget extends StatelessWidget {
               children: List.generate(
                 3,
                 (i) => Container(
-                  margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: 2.w,
+                    vertical: 2.h,
+                  ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 4.w,
+                    vertical: 2.h,
+                  ),
                   decoration: BoxDecoration(
                     color: i == 0
-                        ? color.primary
+                        ? CustomColors.darkMossGreenColor
                         : i == 1
-                        ? color.outline
-                        : color.tertiary,
+                        ? CustomColors.mossGreenColor
+                        : CustomColors.tealGreenColor,
                     borderRadius: BorderRadius.circular(6.r),
                   ),
                   child: Text(
@@ -99,7 +108,9 @@ class CardCharacterWidget extends StatelessWidget {
                         : i == 1
                         ? (character?.gender ?? '-')
                         : (character?.status ?? '-'),
-                    style: textTheme.bodyMedium?.copyWith(color: Colors.white),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

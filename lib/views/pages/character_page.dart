@@ -1,24 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:rick_and_morty/utils/constants.dart';
+import 'package:rick_and_morty/utils/custom_colors.dart';
 import 'package:rick_and_morty/utils/enums.dart';
 import 'package:rick_and_morty/veiwmodels/character_state.dart';
 import 'package:rick_and_morty/veiwmodels/character_viewmodel.dart';
 import 'package:rick_and_morty/views/widgets/card_character_widget.dart';
 import 'package:rick_and_morty/views/widgets/common_loading_widget.dart';
 import 'package:rick_and_morty/views/widgets/filter_species_character_widget.dart';
-import 'package:rick_and_morty/views/widgets/sliver_header_persistent_widget.dart';
+import 'package:rick_and_morty/views/widgets/floating_blob_widget.dart';
+import 'package:rick_and_morty/views/widgets/shimmer_loading_widget.dart';
+import 'package:rick_and_morty/views/widgets/sliver_header_persistent.dart';
 import 'package:rick_and_morty/views/widgets/tap_to_flip_widget.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:waterfall_flow/waterfall_flow.dart';
 
-class CharacterPage extends HookConsumerWidget {
+class CharacterPage extends StatelessWidget {
   const CharacterPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // BACKGROUND
+        const FloatingBlobWidget(),
+
+        // CONTENT
+        const CharactersContentWidget(),
+      ],
+    );
+  }
+}
+
+// CHARACTER CONTENT
+class CharactersContentWidget extends HookConsumerWidget {
+  const CharactersContentWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,111 +73,91 @@ class CharacterPage extends HookConsumerWidget {
       return () => scrollController.removeListener(onScroller);
     }, [scrollController, isScrollingHideAppbarNotifier]);
 
-    return ValueListenableBuilder(
-      valueListenable: isScrollingHideAppbarNotifier,
-      builder: (context, isHide, child) {
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: isHide ? Colors.white : Colors.transparent,
-          ),
-          child: child!,
-        );
-      },
-      child: Scaffold(
-        body: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: refreshCharacter,
-            child: NestedScrollView(
-              controller: scrollController,
-              headerSliverBuilder: (context, _) {
-                return [
-                  /// HEADER CONTENT
-                  SliverOverlapAbsorber(
-                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                      context,
-                    ),
-                    sliver: SliverPersistentHeader(
-                      pinned: false,
-                      delegate: HeaderPersistent(
-                        maxHeight: 42.h,
-                        minHeight: 40.h,
-                        child: const _HeaderWidget(),
-                      ),
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: refreshCharacter,
+          child: NestedScrollView(
+            controller: scrollController,
+            headerSliverBuilder: (context, _) {
+              return [
+                /// HEADER CONTENT
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                  sliver: SliverPersistentHeader(
+                    pinned: false,
+                    delegate: HeaderPersistent(
+                      maxHeight: 42.h,
+                      minHeight: 40.h,
+                      child: const _HeaderWidget(),
                     ),
                   ),
-                ];
-              },
-              body: Builder(
-                builder: (context) {
-                  return NotificationListener<ScrollNotification>(
-                    onNotification: (notification) {
-                      if (notification.metrics.pixels >=
-                          notification.metrics.maxScrollExtent - 200) {
-                        ref
-                            .read(characterViewmodelProvider.notifier)
-                            .getNextCharacter();
-                      }
-                      return false;
-                    },
-                    child: CustomScrollView(
-                      slivers: [
-                        SliverOverlapInjector(
-                          handle:
-                              NestedScrollView.sliverOverlapAbsorberHandleFor(
-                                context,
-                              ),
+                ),
+              ];
+            },
+            body: Builder(
+              builder: (context) {
+                return NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.pixels >=
+                        notification.metrics.maxScrollExtent - 200) {
+                      ref
+                          .read(characterViewmodelProvider.notifier)
+                          .getNextCharacter();
+                    }
+                    return false;
+                  },
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverOverlapInjector(
+                        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                          context,
                         ),
+                      ),
 
-                        /// FILTER CONTENT
-                        SliverPersistentHeader(
-                          pinned: true,
-                          delegate: HeaderPersistent(
-                            maxHeight: 35.h,
-                            minHeight: 35.h,
-                            child: ValueListenableBuilder<bool>(
-                              valueListenable: isScrollingHideAppbarNotifier,
-                              builder: (context, isHide, child) {
-                                return AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
-                                  decoration: BoxDecoration(
-                                    color: isHide ? Colors.white : null,
-                                  ),
-                                  child: child,
-                                );
-                              },
-                              child: FilterSpeciesCharacterWidget(),
+                      /// FILTER CONTENT
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: HeaderPersistent(
+                          maxHeight: 35.h,
+                          minHeight: 35.h,
+                          child: _FilterCharactersWidget(
+                            isScrollingHideAppbarNotifier:
+                                isScrollingHideAppbarNotifier,
+                          ),
+                        ),
+                      ),
+
+                      /// CONTENT STATE
+                      charState.maybeWhen(
+                        init: (_, _, _) => const SliverFillRemaining(
+                          child: CommonLoadingWidget(),
+                        ),
+                        loadingGetCharacter: (_, _, _) =>
+                            const SliverFillRemaining(
+                              child: CommonLoadingWidget(),
                             ),
-                          ),
-                        ),
-
-                        /// CONTENT STATE
-                        charState.maybeWhen(
-                          init: (_, _, _) => const SliverFillRemaining(
-                            child: CommonLoadingWidget(),
-                          ),
-                          loadingGetCharacter: (_, _, _) =>
-                              const SliverFillRemaining(
-                                child: CommonLoadingWidget(),
-                              ),
-                          failedGetCharacter: (_, _, _, message) =>
-                              SliverFillRemaining(
-                                child: _CommonRefreshWidget(
-                                  onRefresh: refreshCharacter,
-                                  child: Center(
-                                    child: Text(
-                                      message,
-                                      textAlign: TextAlign.center,
-                                    ),
+                        failedGetCharacter: (_, _, _, message) =>
+                            SliverFillRemaining(
+                              child: _CommonRefreshWidget(
+                                onRefresh: refreshCharacter,
+                                child: Center(
+                                  child: Text(
+                                    message,
+                                    textAlign: TextAlign.center,
                                   ),
                                 ),
                               ),
-                          orElse: () => _CharacterSliverList(state: charState),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                            ),
+                        orElse: () => _CharacterSliverList(state: charState),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -173,7 +172,6 @@ class _HeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Row(
@@ -183,7 +181,7 @@ class _HeaderWidget extends StatelessWidget {
           Text(
             "Characters",
             style: TextStyle(
-              color: color.primary,
+              color: Colors.white,
               fontWeight: FontWeight.bold,
               fontFamily: 'Schwifty',
               fontSize: 25.sp,
@@ -218,6 +216,35 @@ class _CommonRefreshWidget extends StatelessWidget {
   }
 }
 
+// FILTER CHARACTERS
+class _FilterCharactersWidget extends StatelessWidget {
+  final ValueNotifier<bool> isScrollingHideAppbarNotifier;
+
+  const _FilterCharactersWidget({required this.isScrollingHideAppbarNotifier});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: isScrollingHideAppbarNotifier,
+      builder: (context, isHide, c) {
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          decoration: BoxDecoration(
+            gradient: isHide
+                ? LinearGradient(
+                    colors: [Colors.black, CustomColors.darkMossGreenColor],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+          ),
+          child: FilterSpeciesCharacterWidget(),
+        );
+      },
+    );
+  }
+}
+
 // CHARACTER LIST
 class _CharacterSliverList extends StatelessWidget {
   final CharacterState state;
@@ -226,8 +253,7 @@ class _CharacterSliverList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final characters = state.characterData?.results ?? [];
+   final characters = state.characterData?.results ?? [];
 
     final showLoading = state.maybeWhen(
       loadingGetNextCharacter: (_, _, _) => true,
@@ -240,9 +266,7 @@ class _CharacterSliverList extends StatelessWidget {
         delegate: SliverChildBuilderDelegate((context, index) {
           if (index >= characters.length) {
             return RepaintBoundary(
-              child: Shimmer.fromColors(
-                baseColor: theme.colorScheme.secondary,
-                highlightColor: Colors.grey,
+              child: ShimmerLoadingWidget(
                 child: CardCharacterWidget(character: null),
               ),
             );

@@ -10,8 +10,8 @@ class ShimmerLoadingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: CustomColors.mossGreenColor,
-      highlightColor: CustomColors.softGreenColor,
+      baseColor: CustomColors.darkMossGreenColor,
+      highlightColor: CustomColors.mossGreenColor,
       child: child,
     );
   }

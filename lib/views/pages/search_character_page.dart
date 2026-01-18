@@ -46,10 +46,11 @@ class SearchCharacterPage extends HookConsumerWidget {
         }
       },
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         resizeToAvoidBottomInset: true,
         body: Column(
           children: [
-            /// HEADER WIDGET
+            // HEADER WIDGET
             _HeaderWidget(
               onChanged: (value) {
                 ref
@@ -59,7 +60,7 @@ class SearchCharacterPage extends HookConsumerWidget {
               controller: searchController,
             ),
 
-            /// CONTENT
+            // CONTENT
             _ContentWidget(state: state, scrollController: scrollController),
           ],
         ),
@@ -68,7 +69,7 @@ class SearchCharacterPage extends HookConsumerWidget {
   }
 }
 
-/// HEADER WIDGET
+// HEADER WIDGET
 class _HeaderWidget extends HookWidget {
   final Function(String) onChanged;
   final TextEditingController controller;
@@ -81,8 +82,13 @@ class _HeaderWidget extends HookWidget {
 
     final animationController = useAnimationController(
       duration: const Duration(seconds: 4),
-      animationBehavior: AnimationBehavior.normal,
-    )..repeat(reverse: true);
+    );
+
+    useEffect(() {
+      animationController.repeat(reverse: true);
+
+      return animationController.dispose;
+    }, [animationController]);
 
     return RepaintBoundary(
       child: AnimatedBuilder(
@@ -91,11 +97,12 @@ class _HeaderWidget extends HookWidget {
           return Container(
             padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 8.w),
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                bottomRight: Radius.circular(10.r),
+                bottomLeft: Radius.circular(10.r),
+              ),
               gradient: LinearGradient(
-                colors: [
-                  CustomColors.softGreenColor,
-                  CustomColors.tealGreenColor,
-                ],
+                colors: [Colors.black, CustomColors.portalGreenColor],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 transform: GradientRotation(animationController.value * 6.28),
@@ -111,7 +118,7 @@ class _HeaderWidget extends HookWidget {
                 onPressed: () => context.pop(),
                 icon: Icon(Icons.arrow_back, color: Colors.white),
               ),
-      
+
               /// FORM SEARCH
               Expanded(
                 child: SizedBox(
@@ -159,9 +166,11 @@ class _HeaderWidget extends HookWidget {
   }
 }
 
+// CONTENT
 class _ContentWidget extends StatelessWidget {
   final CharacterState state;
   final ScrollController scrollController;
+
   const _ContentWidget({required this.state, required this.scrollController});
 
   @override
@@ -223,7 +232,7 @@ class _ContentWidget extends StatelessWidget {
               : Center(
                   child: Text(
                     "Can't find the character you're looking for?\nYou can search by Character Name",
-                    style: textTheme.bodyMedium,
+                    style: textTheme.bodyMedium?.copyWith(color: Colors.white),
                     textAlign: TextAlign.center,
                   ),
                 );

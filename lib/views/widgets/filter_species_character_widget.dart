@@ -3,6 +3,7 @@ import 'package:flutter_bounceable/flutter_bounceable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rick_and_morty/utils/custom_colors.dart';
 import 'package:rick_and_morty/utils/enums.dart';
 import 'package:rick_and_morty/veiwmodels/character_viewmodel.dart';
 
@@ -29,12 +30,12 @@ class FilterSpeciesCharacterWidget extends ConsumerWidget {
                   .filterSpecies(species: CharacterSpecies.human);
             },
             bgColor: characterState.species == CharacterSpecies.human
-                ? color.primary
-                : color.secondary.withValues(alpha: .3),
+                ? CustomColors.mossGreenColor
+                : color.secondary.withValues(alpha: .4),
             textStyle: textTheme.bodyMedium?.copyWith(
               color: characterState.species == CharacterSpecies.human
                   ? Colors.white
-                  : null,
+                  : Colors.grey,
               fontWeight: characterState.species == CharacterSpecies.human
                   ? FontWeight.bold
                   : FontWeight.normal,
@@ -50,12 +51,12 @@ class FilterSpeciesCharacterWidget extends ConsumerWidget {
                   .filterSpecies(species: CharacterSpecies.alien);
             },
             bgColor: characterState.species == CharacterSpecies.alien
-                ? color.primary
-                : color.secondary.withValues(alpha: .3),
+                ? CustomColors.mossGreenColor
+                : color.secondary.withValues(alpha: .4),
             textStyle: textTheme.bodyMedium?.copyWith(
               color: characterState.species == CharacterSpecies.alien
                   ? Colors.white
-                  : null,
+                  : Colors.grey,
               fontWeight: characterState.species == CharacterSpecies.human
                   ? FontWeight.bold
                   : FontWeight.normal,
@@ -72,16 +73,17 @@ class FilterSpeciesCharacterWidget extends ConsumerWidget {
               textAlignVertical: TextAlignVertical.bottom,
               decoration: InputDecoration(
                 hintText: "Search character",
+                hintStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
                 isDense: true,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8.r),
-                  borderSide: BorderSide(width: 2, color: color.primary),
+                  borderSide: BorderSide(width: 2, color: Colors.white),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8.r),
-                  borderSide: BorderSide(width: 2, color: color.primary),
+                  borderSide: BorderSide(width: 2, color: Colors.white),
                 ),
-                suffixIcon: Icon(Icons.search, color: color.primary),
+                suffixIcon: Icon(Icons.search, color: Colors.white),
               ),
               onTap: () {
                 context.pushNamed("search-character");

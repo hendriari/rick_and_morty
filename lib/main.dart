@@ -37,7 +37,9 @@ class RickAndMorty extends StatelessWidget {
             colorScheme: ColorScheme.fromSeed(
               seedColor: CustomColors.lightGreenColor,
             ),
+            scaffoldBackgroundColor: CustomColors.charcoalBlackColor,
           ),
+          themeMode: ThemeMode.dark,
           routerConfig: AppRoute.route,
         );
       },

@@ -19,13 +19,18 @@ class CardCharacterWidget extends StatelessWidget {
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.r),
-        color: Colors.white,
+        gradient: LinearGradient(
+          colors: [CustomColors.mossGreenColor, Colors.white],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
         boxShadow: [
           BoxShadow(
-            color: CustomColors.darkMossGreenColor,
-            blurRadius: 3,
+            color: CustomColors.portalGreenColor,
             blurStyle: BlurStyle.solid,
-          ),
+            blurRadius: 3,
+            spreadRadius: 1,
+          )
         ],
       ),
       child: Column(
@@ -45,10 +50,7 @@ class CardCharacterWidget extends StatelessWidget {
                     topLeft: Radius.circular(16.r),
                     topRight: Radius.circular(16.r),
                   ),
-                  image: DecorationImage(
-                    image: imgProvider,
-                    fit: BoxFit.cover,
-                  ),
+                  image: DecorationImage(image: imgProvider, fit: BoxFit.cover),
                 ),
               ),
               progressIndicatorBuilder: (context, url, downloadProgress) =>
@@ -86,20 +88,17 @@ class CardCharacterWidget extends StatelessWidget {
               children: List.generate(
                 3,
                 (i) => Container(
-                  margin: EdgeInsets.symmetric(
-                    horizontal: 2.w,
-                    vertical: 2.h,
-                  ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 4.w,
-                    vertical: 2.h,
-                  ),
+                  margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: i == 0
-                        ? CustomColors.darkMossGreenColor
-                        : i == 1
-                        ? CustomColors.mossGreenColor
-                        : CustomColors.tealGreenColor,
+                    gradient: LinearGradient(
+                      colors: [
+                        CustomColors.mossGreenColor,
+                        CustomColors.darkMossGreenColor,
+                      ],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
                     borderRadius: BorderRadius.circular(6.r),
                   ),
                   child: Text(

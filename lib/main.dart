@@ -31,6 +31,7 @@ class RickAndMorty extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
+          showPerformanceOverlay: true,
           theme: ThemeData(
             useMaterial3: true,
             textTheme: ThemeData.light().textTheme.apply(fontFamily: 'Rubik'),

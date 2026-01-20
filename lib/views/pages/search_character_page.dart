@@ -86,8 +86,7 @@ class _HeaderWidget extends HookWidget {
 
     useEffect(() {
       animationController.repeat(reverse: true);
-
-      return animationController.dispose;
+      return null;
     }, [animationController]);
 
     return RepaintBoundary(
